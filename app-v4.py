@@ -2742,7 +2742,6 @@ elif not is_authenticated:
         st.write("---")
         st.markdown('<div class="reminder-template" style="font-family: inherit; font-size: 1rem; line-height: 1.5;">💡 <b>溫馨提醒：</b>每週六晚上11:00為報截止，可養成習慣總結。麻煩組長在週日中午產生組內報告回傳給帶組法師。</div>', unsafe_allow_html=True)
         st.write("---")
-        send_summary_co = st.checkbox("請寄前十週總結給我 📩", key="send_summary_checkbox")
         student_email_val = st.text_input("📧 您的電子郵件 (選填，填寫後送出可自動收到填報確認信副本)", placeholder="username@gmail.com", key="student_email_input")
         
         submit_btn = st.button("提交問卷 📨", type="primary", key="student_submit_btn")
@@ -2750,12 +2749,16 @@ elif not is_authenticated:
         if submit_btn:
             if not group_selected or not name_selected:
                 st.error("⚠️ 請先選擇您的「組別」與「姓名」後再提交問卷！")
-            elif send_summary_co and not student_email_val.strip():
-                st.error("⚠️ 您已勾選『請寄前十週總結給我』，請務必填寫您的「電子郵件」信箱！")
             else:
                 email = student_email_val.strip() if student_email_val.strip() else f"{actual_name}@example.com"
             GENDER_MAP = {
-    "吳君蕙": "女", "林文志": "男", "黃俊青": "男", "卓春美": "女", "周淑慧": "女", "陳秀女": "女",
+    "吳君蕙": "女",
+    "林文志": "男",
+    "黃俊青": "男",
+    "卓春美": "女",
+    "周淑慧": "女",
+    "陳秀女": "女",
+
     "丁秌全": "男",
     "何如甘": "女",
     "何淑琴": "女",
@@ -3141,27 +3144,9 @@ elif not is_authenticated:
                 # Send email copy if actual email was entered
                 email_status_msg = ""
                 if student_email_val.strip() and "@" in student_email_val:
-                    student_pdf_data = None
-                    student_pdf_filename = None
-                    if send_summary_co:
-                        try:
-                            df_for_pdf = load_data()
-                            student_pdf_data = generate_student_w1_w10_pdf(
-                                group_name=group_selected,
-                                member_id=auto_member_id,
-                                member_name=actual_name,
-                                all_data=df_for_pdf,
-                                weeks_list=weeks_list
-                            )
-                            student_pdf_filename = f"個人W1_W10心得總結報告_{group_selected}_{actual_name}.pdf"
-                        except Exception as pdf_err:
-                            student_pdf_data = None
-                    
                     email_success, email_msg = send_email_copy(
                         receiver_email=student_email_val.strip(),
-                        row_data=new_row,
-                        pdf_bytes=student_pdf_data,
-                        pdf_filename=student_pdf_filename
+                        row_data=new_row
                     )
                     if email_success:
                         email_status_msg = f" 📨 {email_msg}"
